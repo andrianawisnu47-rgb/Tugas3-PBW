@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tracking DO — SITTA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.4.21/vue.global.prod.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f5f4f0; --surface: #ffffff; --surface2: #eeecea; --border: #e0ddd8;
+      --accent: #1a3a5c; --accent2: #2a5f8f; --accent-light: #e8f0f8;
+      --text: #1c1c1e; --muted: #6b6b72;
+      --green: #1e5c3a; --green-bg: #e6f5ee;
+      --orange: #b85c00; --orange-bg: #fff3e6;
+      --red: #8b1a1a; --red-bg: #fdeaea;
+      --purple: #3a1a5c; --purple-bg: #f0e8f8;
+    }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); min-height: 100vh; color: var(--text); }
+
+    /* TOPBAR */
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .logo { font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; letter-spacing: 3px; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+    .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .topbar-right { display: flex; align-items: center; gap: 14px; }
+    .time-chip { font-size: 12px; color: var(--muted); background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 4px 12px; font-family: 'Space Mono', monospace; }
+    .back-btn { font-size: 12px; color: var(--muted); background: none; border: 1px solid var(--border); border-radius: 8px; padding: 5px 12px; cursor: pointer; text-decoration: none; display: flex; align-items: center; gap: 5px; transition: all 0.2s; font-family: inherit; }
+    .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* MAIN */
+    .main { max-width: 1280px; margin: 0 auto; padding: 36px 24px 80px; }
+
+    /* PAGE HEADER */
+    .page-header { margin-bottom: 28px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .page-title { font-size: clamp(22px,3vw,30px); font-weight: 800; color: var(--text); line-height: 1.2; }
+    .page-title span { color: var(--accent2); }
+    .page-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    /* BUTTONS */
+    .btn-primary { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 9px 18px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: background 0.2s; font-family: inherit; white-space: nowrap; }
+    .btn-primary:hover { background: var(--accent2); }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 16px; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: all 0.2s; font-family: inherit; }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-icon { background: var(--accent-light); color: var(--accent); border: 1px solid #c8dff0; border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    .btn-icon:hover { background: #cfe3f5; }
+    .btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid #f5c6c6; border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    .btn-danger:hover { background: #fbd5d5; }
+    .btn-green { background: var(--green-bg); color: var(--green); border: 1px solid #b2dfca; border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    .btn-green:hover { background: #cce8d8; }
+
+    /* STATS */
+    .stats-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 24px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .stat-label { font-size: 10.5px; color: var(--muted); margin-bottom: 5px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+    .stat-value { font-size: 22px; font-weight: 800; color: var(--text); line-height: 1; }
+    .stat-sub { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+
+    /* FILTER BAR */
+    .filter-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .filter-group { display: flex; flex-direction: column; gap: 4px; }
+    .filter-label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+    .filter-select, .filter-input { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 11px; font-size: 12.5px; color: var(--text); font-family: inherit; outline: none; transition: border-color 0.2s; }
+    .filter-select:focus, .filter-input:focus { border-color: var(--accent2); }
+    .search-hint { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    /* TABLE */
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 1000px; }
+    thead tr { background: var(--surface2); border-bottom: 1px solid var(--border); }
+    thead th { padding: 10px 14px; text-align: left; font-size: 10.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #faf9f7; }
+    tbody td { padding: 10px 14px; vertical-align: middle; }
+
+    .td-do   { font-family: 'Space Mono', monospace; font-size: 11.5px; font-weight: 700; color: var(--accent2); white-space: nowrap; }
+    .td-nim  { font-family: 'Space Mono', monospace; font-size: 11.5px; color: var(--muted); }
+    .td-name { font-weight: 600; max-width: 150px; }
+    .td-harga { font-family: 'Space Mono', monospace; font-size: 11.5px; font-weight: 700; color: var(--text); white-space: nowrap; }
+
+    /* STATUS BADGE */
+    .status-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .s-pending  { background: var(--surface2); color: var(--muted); }
+    .s-diproses { background: var(--accent-light); color: var(--accent); }
+    .s-dikirim  { background: var(--orange-bg); color: var(--orange); }
+    .s-transit  { background: var(--purple-bg); color: var(--purple); }
+    .s-terkirim { background: var(--green-bg); color: var(--green); }
+    .s-gagal    { background: var(--red-bg); color: var(--red); }
+
+    /* EKSPEDISI BADGE */
+    .exp-badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 700; }
+    .exp-regular { background: #e8f5e9; color: #2e7d32; }
+    .exp-express { background: #fff3e0; color: #e65100; }
+
+    /* PAKET CHIP */
+    .paket-chip { background: var(--accent-light); color: var(--accent); border-radius: 6px; padding: 2px 8px; font-size: 10.5px; font-weight: 700; font-family: 'Space Mono', monospace; }
+
+    /* STEPPER */
+    .stepper { display: flex; align-items: center; }
+    .step { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .step-dot { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; border: 2px solid var(--border); background: var(--surface2); color: var(--muted); flex-shrink: 0; transition: all 0.3s; }
+    .step-dot.done   { background: var(--green); border-color: var(--green); color: #fff; }
+    .step-dot.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 0 3px var(--accent-light); }
+    .step-line { width: 22px; height: 2px; background: var(--border); flex-shrink: 0; transition: background 0.3s; }
+    .step-line.done { background: var(--green); }
+    .step-label { font-size: 9px; color: var(--muted); white-space: nowrap; font-weight: 500; margin-top: 2px; }
+    .step-label.active { color: var(--accent); font-weight: 700; }
+    .step-label.done   { color: var(--green); font-weight: 600; }
+
+    /* EMPTY */
+    .empty-state { text-align: center; padding: 60px 24px; color: var(--muted); }
+    .empty-icon { font-size: 40px; margin-bottom: 12px; }
+    .result-info { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+    .result-count { font-size: 12px; color: var(--muted); }
+    .result-count strong { color: var(--text); font-weight: 700; }
+
+    /* MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal { background: var(--surface); border-radius: 18px; width: 100%; max-width: 600px; max-height: 92vh; overflow-y: auto; box-shadow: 0 24px 80px rgba(0,0,0,0.18); animation: slideUp 0.25s cubic-bezier(.22,.68,0,1.2); }
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .modal-header { padding: 22px 24px 0; display: flex; justify-content: space-between; align-items: center; }
+    .modal-title  { font-size: 16px; font-weight: 800; color: var(--text); }
+    .modal-close  { background: var(--surface2); border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; color: var(--muted); transition: background 0.2s; }
+    .modal-close:hover { background: var(--border); }
+    .modal-body   { padding: 18px 24px 4px; }
+    .modal-footer { padding: 14px 24px 22px; display: flex; gap: 10px; justify-content: flex-end; }
+
+    /* FORM */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+    .form-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+    .form-label .req { color: #c0392b; margin-left: 2px; }
+    .form-input, .form-select { background: var(--bg); border: 1.5px solid var(--border); border-radius: 9px; padding: 9px 12px; font-size: 13px; color: var(--text); font-family: inherit; outline: none; transition: border-color 0.2s; width: 100%; }
+    .form-input:focus, .form-select:focus { border-color: var(--accent2); }
+    .form-input.error, .form-select.error { border-color: #c0392b; background: #fff8f8; }
+    .form-error { font-size: 11px; color: #c0392b; font-weight: 600; }
+    .form-readonly { background: var(--surface2); border: 1.5px solid var(--border); border-radius: 9px; padding: 9px 12px; font-size: 13px; color: var(--muted); font-family: 'Space Mono', monospace; font-weight: 700; letter-spacing: 1px; }
+    .section-divider { font-size: 10.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin: 14px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+
+    /* PAKET PREVIEW */
+    .paket-preview { background: var(--accent-light); border: 1px solid #c8dff0; border-radius: 10px; padding: 12px 14px; margin-top: -6px; margin-bottom: 14px; animation: fadeIn 0.2s ease; }
+    .paket-preview-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--accent); margin-bottom: 8px; }
+    .paket-items { display: flex; flex-wrap: wrap; gap: 6px; }
+    .paket-item-chip { background: #fff; border: 1px solid #c8dff0; border-radius: 6px; padding: 3px 9px; font-size: 11.5px; color: var(--accent); font-weight: 500; }
+    .paket-harga-row { margin-top: 10px; padding-top: 8px; border-top: 1px solid #c8dff0; display: flex; justify-content: space-between; align-items: center; }
+    .paket-harga-label { font-size: 11px; color: var(--accent); font-weight: 600; }
+    .paket-harga-val { font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; color: var(--accent); }
+    .harga-display { background: var(--surface2); border: 1.5px solid var(--border); border-radius: 9px; padding: 9px 12px; font-size: 14px; font-weight: 800; color: var(--accent); font-family: 'Space Mono', monospace; }
+
+    /* STATUS UPDATE MODAL */
+    .status-flow { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .status-option { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.15s; }
+    .status-option:hover { border-color: var(--accent2); background: var(--accent-light); }
+    .status-option.selected { border-color: var(--accent); background: var(--accent-light); }
+    .status-option input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+    .status-option-label { font-size: 13px; font-weight: 600; }
+    .status-option-desc  { font-size: 11px; color: var(--muted); }
+
+    /* PERJALANAN / PROGRESS LOG */
+    .perjalanan-list { display: flex; flex-direction: column; gap: 0; position: relative; padding-left: 22px; }
+    .perjalanan-list::before { content:''; position:absolute; left:7px; top:0; bottom:0; width:2px; background:var(--border); border-radius:2px; }
+    .perjalanan-item { position: relative; padding: 10px 0 10px 16px; }
+    .perjalanan-item::before { content:''; position:absolute; left:-22px; top:14px; width:12px; height:12px; border-radius:50%; background: var(--accent); border: 2px solid var(--surface); box-shadow: 0 0 0 2px var(--accent); }
+    .perjalanan-item:first-child::before { background: var(--green); box-shadow: 0 0 0 2px var(--green); }
+    .perjalanan-waktu { font-family: 'Space Mono', monospace; font-size: 10.5px; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+    .perjalanan-ket { font-size: 12.5px; color: var(--text); font-weight: 500; }
+
+    /* ADD PROGRESS MODAL */
+    .add-progress-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 14px; }
+    .add-progress-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 10px; }
+    .form-textarea { background: var(--bg); border: 1.5px solid var(--border); border-radius: 9px; padding: 9px 12px; font-size: 13px; color: var(--text); font-family: inherit; outline: none; transition: border-color 0.2s; width: 100%; resize: vertical; min-height: 64px; }
+    .form-textarea:focus { border-color: var(--accent2); }
+
+    @media (max-width: 700px) {
+      .topbar { padding: 0 16px; }
+      .main { padding: 24px 14px 60px; }
+      .stats-row { grid-template-columns: repeat(3,1fr); }
+      .form-row { grid-template-columns: 1fr; }
+      .page-header { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="logo"><div class="logo-dot"></div>SITTA</div>
+    <div class="topbar-right">
+      <div class="time-chip">{{ clock }}</div>
+      <a href="index.html" class="back-btn">← Beranda</a>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <div class="page-header">
+      <div>
+        <div class="page-title">Tracking <span>Delivery Order</span></div>
+        <div class="page-sub">Pantau dan kelola pengiriman bahan ajar seluruh UT-Daerah</div>
+      </div>
+      <button class="btn-primary" @click="openAddModal">＋ Tambah DO</button>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Total DO</div>
+        <div class="stat-value">{{ orders.length }}</div>
+        <div class="stat-sub">delivery order</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" style="color:var(--muted)">⏳ Pending</div>
+        <div class="stat-value" style="color:var(--muted)">{{ countByStatus('Pending') }}</div>
+        <div class="stat-sub">menunggu proses</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" style="color:var(--orange)">🚚 Dikirim</div>
+        <div class="stat-value" style="color:var(--orange)">{{ countByStatus('Dikirim') + countByStatus('Transit') }}</div>
+        <div class="stat-sub">dalam perjalanan</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" style="color:var(--green)">✅ Terkirim</div>
+        <div class="stat-value" style="color:var(--green)">{{ countByStatus('Terkirim') }}</div>
+        <div class="stat-sub">selesai</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" style="color:var(--red)">✕ Gagal</div>
+        <div class="stat-value" style="color:var(--red)">{{ countByStatus('Gagal') }}</div>
+        <div class="stat-sub">pengiriman gagal</div>
+      </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <div class="filter-group">
+        <div class="filter-label">Cari DO / NIM</div>
+        <input class="filter-input" v-model="search" ref="searchInput"
+          placeholder="DO2026-001 / NIM…" style="min-width:210px;"
+          @keyup.enter="doSearch" @keyup.esc="resetFilter"/>
+        <div class="search-hint">Enter ↵ cari · Esc reset</div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">Status</div>
+        <select class="filter-select" v-model="filterStatus">
+          <option value="">Semua Status</option>
+          <option v-for="s in statusList" :key="s" :value="s">{{ s }}</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">Ekspedisi</div>
+        <select class="filter-select" v-model="filterEkspedisi">
+          <option value="">Semua</option>
+          <option v-for="e in pengirimanList" :key="e.kode" :value="e.nama">{{ e.nama }}</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">UT-Daerah</div>
+        <select class="filter-select" v-model="filterUpbjj" style="min-width:160px;">
+          <option value="">Semua UT-Daerah</option>
+          <option v-for="u in upbjjList" :key="u" :value="u">{{ u }}</option>
+        </select>
+      </div>
+      <button class="btn-secondary" @click="resetFilter" style="align-self:flex-end;padding:7px 13px;font-size:12px;">↺ Reset</button>
+    </div>
+
+    <div class="result-info">
+      <div class="result-count">Menampilkan <strong>{{ filteredOrders.length }}</strong> dari <strong>{{ orders.length }}</strong> DO</div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No. DO</th>
+            <th>NIM</th>
+            <th>Nama</th>
+            <th>Paket</th>
+            <th>Ekspedisi</th>
+            <th>UT-Daerah</th>
+            <th>Tgl Kirim</th>
+            <th>Total Harga</th>
+            <th>Progress</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-if="filteredOrders.length === 0">
+            <td colspan="11">
+              <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <div style="font-size:14px;font-weight:500;color:var(--muted)">Tidak ada data yang sesuai filter</div>
+              </div>
+            </td>
+          </tr>
+          <tr v-for="o in filteredOrders" :key="o.id">
+            <td><div class="td-do">{{ o.noDO }}</div></td>
+            <td><div class="td-nim">{{ o.nim }}</div></td>
+            <td><div class="td-name">{{ o.nama }}</div></td>
+            <td>
+              <span class="paket-chip">{{ o.paketKode }}</span>
+              <div style="font-size:10.5px;color:var(--muted);margin-top:2px;max-width:120px;line-height:1.3;">{{ o.paketNama }}</div>
+            </td>
+            <td>
+              <span class="exp-badge" :class="o.ekspedisi.includes('Ekspres') || o.ekspedisi.includes('Express') ? 'exp-express' : 'exp-regular'">{{ o.ekspedisi }}</span>
+            </td>
+            <td style="font-size:11.5px;max-width:130px;line-height:1.4;">{{ o.upbjj }}</td>
+            <td style="font-size:11.5px;white-space:nowrap;">{{ formatTgl(o.tglKirim) }}</td>
+            <td><div class="td-harga">{{ formatRp(o.totalHarga) }}</div></td>
+            <td>
+              <div class="stepper">
+                <template v-for="(step, si) in stepperSteps" :key="si">
+                  <div class="step">
+                    <div class="step-dot" :class="stepDotClass(o, si)">{{ stepDotContent(o, si) }}</div>
+                    <div class="step-label" :class="stepLabelClass(o, si)" style="max-width:36px;text-align:center;">{{ step.short }}</div>
+                  </div>
+                  <div v-if="si < stepperSteps.length - 1" class="step-line" :class="{ done: stepIndex(o) > si }"></div>
+                </template>
+              </div>
+            </td>
+            <td>
+              <span class="status-badge" :class="statusBadgeClass(o.status)">
+                {{ statusEmoji(o.status) }} {{ o.status }}
+              </span>
+            </td>
+            <td>
+              <div style="display:flex;gap:5px;flex-direction:column;">
+                <button class="btn-icon"   @click="openStatusModal(o)">🔄 Status</button>
+                <button class="btn-green"  @click="openProgressModal(o)">📍 Progress</button>
+                <button class="btn-danger" @click="deleteOrder(o.id)">✕ Hapus</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- ═══ MODAL TAMBAH DO ═══ -->
+  <div class="modal-overlay" v-if="showAddModal" @click.self="closeAddModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">＋ Tambah Delivery Order</div>
+        <button class="modal-close" @click="closeAddModal">✕</button>
+      </div>
+      <div class="modal-body">
+
+        <div class="section-divider">Nomor DO (otomatis)</div>
+        <div class="form-group">
+          <div class="form-label">Nomor DO</div>
+          <div class="form-readonly">{{ previewNoDO }}</div>
+        </div>
+
+        <div class="section-divider">Data Penerima</div>
+        <div class="form-row">
+          <div class="form-group">
+            <div class="form-label">NIM <span class="req">*</span></div>
+            <input class="form-input" :class="{error: err.nim}" v-model="form.nim"
+              placeholder="cth. 042812345" @keyup.enter="submitAdd"/>
+            <div class="form-error" v-if="err.nim">{{ err.nim }}</div>
+          </div>
+          <div class="form-group">
+            <div class="form-label">Nama Lengkap <span class="req">*</span></div>
+            <input class="form-input" :class="{error: err.nama}" v-model="form.nama"
+              placeholder="Nama penerima" @keyup.enter="submitAdd"/>
+            <div class="form-error" v-if="err.nama">{{ err.nama }}</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label">UT-Daerah (UPBJJ) <span class="req">*</span></div>
+          <select class="form-select" :class="{error: err.upbjj}" v-model="form.upbjj">
+            <option value="">Pilih UT-Daerah…</option>
+            <option v-for="u in upbjjList" :key="u" :value="u">{{ u }}</option>
+          </select>
+          <div class="form-error" v-if="err.upbjj">{{ err.upbjj }}</div>
+        </div>
+
+        <div class="section-divider">Pengiriman</div>
+        <div class="form-row">
+          <div class="form-group">
+            <div class="form-label">Ekspedisi <span class="req">*</span></div>
+            <select class="form-select" :class="{error: err.ekspedisi}" v-model="form.ekspedisi">
+              <option value="">Pilih ekspedisi…</option>
+              <option v-for="e in pengirimanList" :key="e.kode" :value="e.nama">{{ e.nama }}</option>
+            </select>
+            <div class="form-error" v-if="err.ekspedisi">{{ err.ekspedisi }}</div>
+          </div>
+          <div class="form-group">
+            <div class="form-label">Tanggal Kirim <span class="req">*</span></div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input class="form-input" :class="{error: err.tglKirim}" v-model="form.tglKirim"
+                type="date" style="flex:1;" @keyup.enter="submitAdd"/>
+              <button type="button" class="btn-icon" @click="setToday" title="Hari ini" style="padding:8px 10px;white-space:nowrap;">📅 Hari ini</button>
+            </div>
+            <div class="form-error" v-if="err.tglKirim">{{ err.tglKirim }}</div>
+          </div>
+        </div>
+
+        <div class="section-divider">Paket Bahan Ajar</div>
+        <div class="form-group">
+          <div class="form-label">Pilih Paket <span class="req">*</span></div>
+          <select class="form-select" :class="{error: err.paket}" v-model="form.paketKode">
+            <option value="">Pilih paket bahan ajar…</option>
+            <option v-for="p in paketList" :key="p.kode" :value="p.kode">[{{ p.kode }}] {{ p.nama }}</option>
+          </select>
+          <div class="form-error" v-if="err.paket">{{ err.paket }}</div>
+        </div>
+
+        <div class="paket-preview" v-if="selectedPaket">
+          <div class="paket-preview-title">📦 Isi Paket: {{ selectedPaket.nama }}</div>
+          <div class="paket-items">
+            <span class="paket-item-chip" v-for="item in selectedPaket.isi" :key="item">{{ item }}</span>
+          </div>
+          <div class="paket-harga-row">
+            <span class="paket-harga-label">Total Harga Paket</span>
+            <span class="paket-harga-val">{{ formatRp(selectedPaket.harga) }}</span>
+          </div>
+        </div>
+
+        <div class="form-row" v-if="selectedPaket">
+          <div class="form-group">
+            <div class="form-label">Total Harga (otomatis)</div>
+            <div class="harga-display">{{ formatRp(selectedPaket.harga) }}</div>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" @click="closeAddModal">Batal</button>
+        <button class="btn-primary" @click="submitAdd">＋ Buat DO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MODAL UPDATE STATUS ═══ -->
+  <div class="modal-overlay" v-if="showStatusModal" @click.self="closeStatusModal">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header">
+        <div class="modal-title">🔄 Update Status DO</div>
+        <button class="modal-close" @click="closeStatusModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:var(--accent2);margin-bottom:14px;">
+          {{ activeOrder?.noDO }} — {{ activeOrder?.nama }}
+        </div>
+        <div class="section-divider">Pilih Status Baru</div>
+        <div class="status-flow">
+          <label class="status-option" v-for="s in statusList" :key="s" :class="{ selected: statusForm === s }">
+            <input type="radio" :value="s" v-model="statusForm"/>
+            <div>
+              <div class="status-option-label">{{ statusEmoji(s) }} {{ s }}</div>
+              <div class="status-option-desc">{{ statusDesc(s) }}</div>
+            </div>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" @click="closeStatusModal">Batal</button>
+        <button class="btn-primary" @click="submitStatus">💾 Simpan Status</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MODAL PROGRESS PERJALANAN ═══ -->
+  <div class="modal-overlay" v-if="showProgressModal" @click.self="closeProgressModal">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <div class="modal-title">📍 Riwayat Perjalanan</div>
+        <button class="modal-close" @click="closeProgressModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:var(--accent2);margin-bottom:14px;">
+          {{ activeOrder?.noDO }} — {{ activeOrder?.nama }}
+        </div>
+
+        <!-- Timeline -->
+        <div class="section-divider">Riwayat Pengiriman</div>
+        <div v-if="activeOrder?.perjalanan?.length > 0" class="perjalanan-list">
+          <div class="perjalanan-item" v-for="(p, i) in activeOrder.perjalanan" :key="i">
+            <div class="perjalanan-waktu">{{ p.waktu }}</div>
+            <div class="perjalanan-ket">{{ p.keterangan }}</div>
+          </div>
+        </div>
+        <div v-else style="color:var(--muted);font-size:13px;padding:12px 0;">Belum ada riwayat perjalanan.</div>
+
+        <!-- Tambah progress -->
+        <div class="add-progress-box">
+          <div class="add-progress-title">＋ Tambah Keterangan Perjalanan</div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <textarea class="form-textarea" v-model="progressKet"
+              placeholder="cth. Paket tiba di hub Jakarta Selatan"
+              @keyup.enter.ctrl="submitProgress"></textarea>
+            <div style="font-size:10px;color:var(--muted);margin-top:3px;">Ctrl+Enter untuk menyimpan</div>
+          </div>
+          <button class="btn-primary" @click="submitProgress" style="font-size:12px;padding:7px 14px;">📍 Tambah Progress</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" @click="closeProgressModal">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script>
+const { createApp, ref, computed, onMounted, onUnmounted } = Vue;
+
+const upbjjList = ['Jakarta','Surabaya','Makassar','Padang','Denpasar'];
+
+const pengirimanList = [
+  { kode: 'REG', nama: 'Reguler (3-5 hari)' },
+  { kode: 'EXP', nama: 'Ekspres (1-2 hari)' },
+];
+
+const paketList = [
+  { kode: 'PAKET-UT-001', nama: 'PAKET IPS Dasar', harga: 120000, isi: ['EKMA4116','EKMA4115'] },
+  { kode: 'PAKET-UT-002', nama: 'PAKET IPA Dasar', harga: 140000, isi: ['BIOL4201','FISIP4001'] },
+];
+
+const statusList  = ['Pending','Diproses','Dikirim','Transit','Terkirim','Gagal'];
+const stepperSteps = [
+  { label:'Pending',  short:'Pending' },
+  { label:'Diproses', short:'Proses'  },
+  { label:'Dikirim',  short:'Kirim'   },
+  { label:'Transit',  short:'Transit' },
+  { label:'Terkirim', short:'Terima'  },
+];
+
+const bulanID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+const seedOrders = [
+  { id:1, noDO:'DO2025-001', nim:'123456789', nama:'Rina Wulandari', upbjj:'Jakarta', ekspedisi:'Reguler (3-5 hari)', tglKirim:'2025-08-25', paketKode:'PAKET-UT-001', paketNama:'PAKET IPS Dasar', totalHarga:120000, status:'Dalam Perjalanan',
+    perjalanan:[{ waktu:'2025-08-25 10:12:20', keterangan:'Penerimaan di Loket: TANGSEL' }] },
+  { id:2, noDO:'DO2026-001', nim:'042811001', nama:'Andriana Wisnu', upbjj:'Denpasar', ekspedisi:'Reguler (3-5 hari)', tglKirim:'2026-04-10', paketKode:'PAKET-UT-001', paketNama:'PAKET IPS Dasar', totalHarga:120000, status:'Terkirim',
+    perjalanan:[
+      { waktu:'2026-04-10 08:30:00', keterangan:'Diserahkan ke ekspedisi' },
+      { waktu:'2026-04-12 14:22:10', keterangan:'Tiba di hub Denpasar' },
+      { waktu:'2026-04-13 10:05:00', keterangan:'Paket diterima oleh penerima' },
+    ]},
+  { id:3, noDO:'DO2026-002', nim:'042812345', nama:'Eugenia Griseldis', upbjj:'Jakarta', ekspedisi:'Ekspres (1-2 hari)', tglKirim:'2026-04-12', paketKode:'PAKET-UT-002', paketNama:'PAKET IPA Dasar', totalHarga:140000, status:'Dikirim',
+    perjalanan:[
+      { waktu:'2026-04-12 09:00:00', keterangan:'Diserahkan ke ekspedisi' },
+    ]},
+  { id:4, noDO:'DO2026-003', nim:'042899321', nama:'M Zaidan Lubis', upbjj:'Surabaya', ekspedisi:'Reguler (3-5 hari)', tglKirim:'2026-04-14', paketKode:'PAKET-UT-001', paketNama:'PAKET IPS Dasar', totalHarga:120000, status:'Transit',
+    perjalanan:[
+      { waktu:'2026-04-14 11:00:00', keterangan:'Diserahkan ke ekspedisi' },
+      { waktu:'2026-04-15 16:40:00', keterangan:'Transit di hub Surabaya' },
+    ]},
+];
+
+createApp({
+  setup() {
+    const orders   = ref(seedOrders.map(o => ({...o, perjalanan: [...(o.perjalanan||[])]})));
+    const nextSeq  = ref(seedOrders.length + 1);
+    const clock    = ref('');
+
+    // FILTER
+    const search          = ref('');
+    const activeSearch    = ref('');
+    const filterStatus    = ref('');
+    const filterEkspedisi = ref('');
+    const filterUpbjj     = ref('');
+
+    // ADD MODAL
+    const showAddModal = ref(false);
+    const form = ref(emptyForm());
+    const err  = ref({});
+
+    // STATUS MODAL
+    const showStatusModal = ref(false);
+    const activeOrder     = ref(null);
+    const statusForm      = ref('');
+
+    // PROGRESS MODAL
+    const showProgressModal = ref(false);
+    const progressKet       = ref('');
+
+    /* CLOCK */
+    let clockInterval;
+    function updateClock() {
+      const n = new Date();
+      clock.value = [n.getHours(), n.getMinutes(), n.getSeconds()].map(v => String(v).padStart(2,'0')).join(':');
+    }
+    onMounted(() => { updateClock(); clockInterval = setInterval(updateClock, 1000); });
+    onUnmounted(() => clearInterval(clockInterval));
+
+    /* HELPERS */
+    function emptyForm() { return { nim:'', nama:'', upbjj:'', ekspedisi:'', tglKirim:'', paketKode:'' }; }
+
+    function formatRp(v) { return 'Rp ' + Number(v).toLocaleString('id-ID'); }
+
+    function formatTgl(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${parseInt(d)} ${bulanID[parseInt(m)-1]} ${y}`;
+    }
+
+    function nowStr() {
+      const n = new Date();
+      const date = [n.getFullYear(), String(n.getMonth()+1).padStart(2,'0'), String(n.getDate()).padStart(2,'0')].join('-');
+      const time = [n.getHours(), n.getMinutes(), n.getSeconds()].map(v => String(v).padStart(2,'0')).join(':');
+      return `${date} ${time}`;
+    }
+
+    function genNoDO() {
+      const yr  = new Date().getFullYear();
+      const seq = String(nextSeq.value).padStart(3, '0');
+      return `DO${yr}-${seq}`;
+    }
+
+    const previewNoDO = computed(() => genNoDO());
+
+    const selectedPaket = computed(() =>
+      form.value.paketKode ? paketList.find(p => p.kode === form.value.paketKode) : null
+    );
+
+    /* STATS */
+    function countByStatus(s) { return orders.value.filter(o => o.status === s).length; }
+
+    /* FILTER */
+    function doSearch() { activeSearch.value = search.value; }
+
+    const filteredOrders = computed(() => {
+      let list = orders.value;
+      const q = activeSearch.value.toLowerCase();
+      if (q) list = list.filter(o =>
+        o.noDO.toLowerCase().includes(q) || o.nim.toLowerCase().includes(q)
+      );
+      if (filterStatus.value)    list = list.filter(o => o.status === filterStatus.value);
+      if (filterEkspedisi.value) list = list.filter(o => o.ekspedisi === filterEkspedisi.value);
+      if (filterUpbjj.value)     list = list.filter(o => o.upbjj === filterUpbjj.value);
+      return list;
+    });
+
+    function resetFilter() {
+      search.value = ''; activeSearch.value = '';
+      filterStatus.value = ''; filterEkspedisi.value = ''; filterUpbjj.value = '';
+    }
+
+    /* STATUS BADGE */
+    function statusBadgeClass(s) {
+      return {'Pending':'s-pending','Diproses':'s-diproses','Dikirim':'s-dikirim','Transit':'s-transit','Terkirim':'s-terkirim','Gagal':'s-gagal','Dalam Perjalanan':'s-dikirim'}[s] || 's-pending';
+    }
+    function statusEmoji(s) {
+      return {'Pending':'⏳','Diproses':'🔧','Dikirim':'🚚','Transit':'📍','Terkirim':'✅','Gagal':'❌','Dalam Perjalanan':'🚚'}[s] || '';
+    }
+    function statusDesc(s) {
+      return {
+        'Pending'  : 'DO telah dibuat, menunggu diproses gudang',
+        'Diproses' : 'Barang sedang disiapkan di gudang',
+        'Dikirim'  : 'Paket telah diserahkan ke ekspedisi',
+        'Transit'  : 'Paket transit di hub ekspedisi',
+        'Terkirim' : 'Paket telah diterima penerima',
+        'Gagal'    : 'Pengiriman gagal, perlu tindak lanjut',
+      }[s] || '';
+    }
+
+    /* STEPPER */
+    function stepIndex(o) {
+      if (o.status === 'Gagal') return -1;
+      const map = {'Pending':0,'Diproses':1,'Dikirim':2,'Dalam Perjalanan':2,'Transit':3,'Terkirim':4};
+      return map[o.status] ?? 0;
+    }
+    function stepDotClass(o, si) {
+      const cur = stepIndex(o);
+      if (cur === -1) return si === 0 ? 'done' : '';
+      if (si < cur) return 'done';
+      if (si === cur) return 'active';
+      return '';
+    }
+    function stepDotContent(o, si) {
+      const cur = stepIndex(o);
+      if (o.status === 'Gagal' && si === 0) return '✕';
+      if (si < cur) return '✓';
+      return si + 1;
+    }
+    function stepLabelClass(o, si) {
+      const cur = stepIndex(o);
+      if (si < cur) return 'done';
+      if (si === cur) return 'active';
+      return '';
+    }
+
+    /* DATE */
+    function setToday() {
+      form.value.tglKirim = new Date().toISOString().split('T')[0];
+    }
+
+    /* VALIDATE ADD */
+    function validate() {
+      const e = {};
+      if (!form.value.nim.trim())    e.nim       = 'NIM wajib diisi';
+      if (!form.value.nama.trim())   e.nama      = 'Nama wajib diisi';
+      if (!form.value.upbjj)         e.upbjj     = 'Pilih UT-Daerah';
+      if (!form.value.ekspedisi)     e.ekspedisi = 'Pilih ekspedisi';
+      if (!form.value.tglKirim)      e.tglKirim  = 'Tanggal kirim wajib diisi';
+      if (!form.value.paketKode)     e.paket     = 'Pilih paket bahan ajar';
+      err.value = e;
+      return Object.keys(e).length === 0;
+    }
+
+    /* ADD MODAL */
+    function openAddModal()  { form.value = emptyForm(); err.value = {}; showAddModal.value = true; }
+    function closeAddModal() { showAddModal.value = false; }
+    function submitAdd() {
+      if (!validate()) return;
+      const paket = selectedPaket.value;
+      const noDO  = genNoDO();
+      orders.value.push({
+        id        : Date.now(),
+        noDO,
+        nim       : form.value.nim,
+        nama      : form.value.nama,
+        upbjj     : form.value.upbjj,
+        ekspedisi : form.value.ekspedisi,
+        tglKirim  : form.value.tglKirim,
+        paketKode : paket.kode,
+        paketNama : paket.nama,
+        totalHarga: paket.harga,
+        status    : 'Pending',
+        perjalanan: [],
+      });
+      nextSeq.value++;
+      closeAddModal();
+    }
+
+    /* STATUS MODAL */
+    function openStatusModal(o)  { activeOrder.value = o; statusForm.value = o.status; showStatusModal.value = true; }
+    function closeStatusModal()  { showStatusModal.value = false; }
+    function submitStatus() {
+      if (activeOrder.value) activeOrder.value.status = statusForm.value;
+      closeStatusModal();
+    }
+
+    /* PROGRESS MODAL */
+    function openProgressModal(o)  { activeOrder.value = o; progressKet.value = ''; showProgressModal.value = true; }
+    function closeProgressModal()  { showProgressModal.value = false; }
+    function submitProgress() {
+      if (!progressKet.value.trim()) return;
+      if (!activeOrder.value.perjalanan) activeOrder.value.perjalanan = [];
+      activeOrder.value.perjalanan.unshift({ waktu: nowStr(), keterangan: progressKet.value.trim() });
+      progressKet.value = '';
+    }
+
+    /* DELETE */
+    function deleteOrder(id) {
+      if (confirm('Yakin ingin menghapus DO ini? Tindakan ini tidak dapat dibatalkan.'))
+        orders.value = orders.value.filter(o => o.id !== id);
+    }
+
+    return {
+      orders, clock, nextSeq,
+      search, filterStatus, filterEkspedisi, filterUpbjj,
+      filteredOrders, doSearch, resetFilter,
+      upbjjList, paketList, pengirimanList, statusList, stepperSteps,
+      showAddModal, form, err, previewNoDO, selectedPaket,
+      openAddModal, closeAddModal, submitAdd, setToday,
+      showStatusModal, activeOrder, statusForm,
+      openStatusModal, closeStatusModal, submitStatus,
+      showProgressModal, progressKet,
+      openProgressModal, closeProgressModal, submitProgress,
+      deleteOrder,
+      countByStatus, formatRp, formatTgl,
+      statusBadgeClass, statusEmoji, statusDesc,
+      stepIndex, stepDotClass, stepDotContent, stepLabelClass,
+    };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
